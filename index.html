@@ -152,18 +152,10 @@ body.printing #report{display:block;color:#1b1b2f;font:13px/1.55 'Anek Malayalam
 </div>
 </main>
 
-
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-// ===== നിങ്ങളുടെ Firebase config ഇവിടെ paste ചെയ്യുക =====
-const CONFIG = {
-  apiKey: "AIzaSyAEAGDd13AzArZaSXP69Qy7Bd5g3gNGu5c",
-  authDomain: "veetukanakk.firebaseapp.com",
-  databaseURL:"https://veetukanakk-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "veetukanakk",
-  appId:"1:16724629152:web:5ad8153aaec3ff92449bc5",
-};
-// ======================================================
-
 const P = ["കുഞ്ഞിപ്പ", "മാനു", "പീച്ചി"];
 const C = ["🛒 പലചരക്ക്","🥦 പച്ചക്കറി / പഴം","🐟 മീൻ / ഇറച്ചി","🥛 പാൽ / ബേക്കറി","💡 കറണ്ട് / വെള്ളം","🔥 ഗ്യാസ്","📱 ഫോൺ / ഇന്റർനെറ്റ്","💊 ആശുപത്രി / മരുന്ന്","📚 വിദ്യാഭ്യാസം","🚗 യാത്ര / പെട്രോൾ","🏠 വീട് / അറ്റകുറ്റപ്പണി","📦 മറ്റുള്ളവ"];
 const cat = e => C[e.cat] || C[C.length - 1];
@@ -242,26 +234,49 @@ $("list").onclick = ev => {
   if (ref) ref.child(id).remove().catch(x => alert(x.message));
   else { delete data[id]; saveLocal(); }
 };
+</script>
+<script>
+/* ===================================================================
+   FIREBASE ഭാഗം (ഫയലിൽ ഇത് മാത്രമേ Firebase code ഉള്ളൂ)
+   താഴെ 3 വരി മാത്രം നിറച്ചാൽ മതി: apiKey, databaseURL, appId
+   =================================================================== */
+const CONFIG = {
+  apiKey: "AIzaSyAEAGDd13AzArZaSXP69Qy7Bd5g3gNGu5c",
+  authDomain: "veetukanakk.firebaseapp.com",
+  databaseURL: "https://veetukanakk-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "veetukanakk",
+  appId: "1:16724629152:web:5ad8153aaec3ff92449bc5"
+};
+/* =================== config ഇവിടെ അവസാനിക്കുന്നു ================== */
 
-if (CONFIG.apiKey && window.firebase) {
-  firebase.initializeApp(CONFIG);
-  $("lg").onclick = () => firebase.auth()
-    .signInWithEmailAndPassword($("em").value.trim(), $("pw").value)
-    .catch(x => alert("ലോഗിൻ ആയില്ല: " + x.message));
-  firebase.auth().onAuthStateChanged(u => {
-    $("login").hidden = !!u;
-    $("app").hidden = !u;
-    if (!u) return;
-    ref = firebase.database().ref("veettuKanakku");
-    ref.on("value", s => { data = s.val() || {}; render(); }, x => alert(x.message));
-    $("mode").textContent = "🟢 Live";
-  });
-} else {
+function localMode(msg) {
+  ref = null;
   try { data = JSON.parse(localStorage.getItem("veettu")) || {}; } catch (e) {}
-  $("app").hidden = false;
-  $("mode").textContent = "ടെസ്റ്റ് മോഡ് (ഈ ഫോണിൽ മാത്രം)";
+  $("login").hidden = true; $("app").hidden = false;
+  $("mode").textContent = msg;
   render();
 }
+(function startFirebase() {
+  if (!CONFIG.apiKey || !CONFIG.databaseURL || !CONFIG.appId) return localMode("ടെസ്റ്റ് മോഡ്: Firebase config അപൂർണ്ണം");
+  if (!window.firebase) return localMode("Firebase load ആയില്ല, internet നോക്കുക");
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(CONFIG);
+    $("lg").onclick = () => firebase.auth()
+      .signInWithEmailAndPassword($("em").value.trim(), $("pw").value)
+      .catch(x => alert("ലോഗിൻ ആയില്ല: " + x.message));
+    firebase.auth().onAuthStateChanged(u => {
+      $("login").hidden = !!u;
+      $("app").hidden = !u;
+      if (!u) return;
+      try {
+        ref = firebase.database().ref("veettuKanakku");
+        ref.on("value", s => { data = s.val() || {}; render(); }, x => { $("mode").textContent = "⚠️ " + x.message; });
+        $("mode").textContent = "🟢 Live";
+      } catch (e) { localMode("⚠️ Database error: " + e.message); }
+    });
+  } catch (e) { localMode("⚠️ Firebase error: " + e.message); }
+})();
+/* ====================== FIREBASE ഭാഗം അവസാനം ====================== */
 </script>
 <script>
 const cur = today.slice(0, 7);
