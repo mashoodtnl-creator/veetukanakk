@@ -1,0 +1,24 @@
+{
+  "name": "വീട്ടു കണക്ക്",
+  "short_name": "വീട്ടു കണക്ക്",
+  "description": "വീട്ടു കണക്ക് - ചിലവ്, പറ്റ്, വാങ്ങാനുള്ളവ",
+  "start_url": "/veetukanakk/?v=1",
+  "display": "standalone",
+  "background_color": "#1a1040",
+  "theme_color": "#3b2a78",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
